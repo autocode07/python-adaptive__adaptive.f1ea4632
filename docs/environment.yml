@@ -1,0 +1,25 @@
+name: adaptive
+
+channels:
+- conda-forge
+
+dependencies:
+  - python=3.6
+  - pip:
+    - sortedcontainers
+    - scipy
+    - holoviews
+    - bokeh==0.13
+    - plotly
+    - ipyparallel
+    - distributed
+    - ipykernel>=4.8*
+    - jupyter_client>=5.2.2
+    - ipywidgets
+    - scikit-optimize
+    - nbconvert>=5.4*  # because my jupyter-sphinx branch depends on it
+    - sphinx_rtd_theme
+    - git+https://github.com/basnijholt/jupyter-sphinx.git@widgets_execute
+    - git+https://github.com/python-adaptive/adaptive.git@master  # temporary solution because jupyter-sphinx doesn't use the adaptive from the repo
+    - sphinx_fontawesome
+    - m2r
