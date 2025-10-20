@@ -626,24 +626,37 @@ class Learner1D(BaseLearner):
 
         Returns
         -------
-        plot : `holoviews.element.Scatter` (if vdim=1)\
-               else `holoviews.element.Path`
+        plot : `holoviews.element.Scatter` (if vdim=1)           else `holoviews.element.Path`
             Plot of the evaluated data.
         """
         hv = ensure_holoviews()
+    
         if not self.data:
-            p = hv.Scatter([]) * hv.Path([])
-        elif not self.vdim > 1:
-            p = hv.Scatter(self.data) * hv.Path([])
+            # Return empty plot if no data
+            if self.vdim == 1:
+                return hv.Scatter([]).opts(xlabel='x', ylabel='y')
+            else:
+                return hv.Path([]).opts(xlabel='x', ylabel='y')
+    
+        # Sort data by x values for proper plotting
+        sorted_items = sorted(self.data.items())
+        xs, ys = zip(*sorted_items)
+    
+        if self.vdim == 1:
+            # For 1D output, create scatter plot
+            return hv.Scatter((xs, ys)).opts(xlabel='x', ylabel='y')
         else:
-            xs, ys = zip(*sorted(self.data.items()))
-            p = hv.Path((xs, ys)) * hv.Scatter([])
-
-        # Plot with 5% empty margins such that the boundary points are visible
-        margin = 0.05 * (self.bounds[1] - self.bounds[0])
-        plot_bounds = (self.bounds[0] - margin, self.bounds[1] + margin)
-
-        return p.redim(x=dict(range=plot_bounds))
+            # For multi-dimensional output, create path plot
+            # Convert to numpy array to handle vector outputs properly
+            ys_array = np.array(ys)
+            if ys_array.ndim == 1:
+                # Handle case where ys might be scalars stored as arrays
+                points = list(zip(xs, ys_array))
+            else:
+                # Multi-dimensional case: create path through (x, y[0], y[1], ...)
+                points = [tuple([x] + list(y)) for x, y in zip(xs, ys_array)]
+        
+            return hv.Path([points]).opts(xlabel='x', ylabel='y')
 
     def remove_unfinished(self):
         self.pending_points = set()
